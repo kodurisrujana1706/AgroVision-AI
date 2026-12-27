@@ -5,6 +5,7 @@ import json
 import textwrap
 import html
 import re
+import urllib.request
 
 from pathlib import Path
 from PIL import Image
@@ -43,6 +44,10 @@ st.set_page_config(
 BASE_DIR = Path(__file__).resolve().parent
 
 MODEL_PATH = BASE_DIR / "models" / "best_model.keras"
+MODEL_URL = (
+    "https://github.com/kodurisrujana1706/AgroVision-AI/"
+    "releases/download/v1.0.0/best_model.keras"
+)
 CLASS_NAMES_PATH = BASE_DIR / "models" / "class_names.json"
 
 MODEL_ACCURACY = 87.97
@@ -382,9 +387,18 @@ def generate_pdf_report(
 
 @st.cache_resource
 def load_model():
+    MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
 
     if not MODEL_PATH.exists():
-        return None
+        tmp_path = MODEL_PATH.with_suffix(".keras.part")
+        try:
+            with st.spinner("Downloading model weights (128 MB)..."):
+                urllib.request.urlretrieve(MODEL_URL, tmp_path)
+            tmp_path.replace(MODEL_PATH)
+        except Exception as error:
+            tmp_path.unlink(missing_ok=True)
+            st.error(f"Unable to download model: {error}")
+            return None
 
     try:
         return tf.keras.models.load_model(MODEL_PATH)
@@ -1237,16 +1251,15 @@ def show_model_performance():
     with col3:
         st.metric("Weighted Recall", f"{recall:.2f}%")
 
-    col1, col2, col3 = st.columns(3)
+    col1, col3 = st.columns(2)
 
     with col1:
         st.metric("Weighted F1-score", f"{weighted_f1:.2f}%")
 
-    with col2:
+    with col3:
         st.metric("Macro F1-score", f"{macro_f1:.2f}%")
 
-    with col3:
-        st.metric("Test Images", f"{test_images:,}")
+    st.metric("Test Images", f"{test_images:,}")
 
     st.divider()
 
@@ -1635,3 +1648,9 @@ render_html("""
         </p>
     </div>
 """)
+
+    
+
+   
+   
+                
