@@ -1,0 +1,9 @@
+
+streamlit==1.69.0
+tensorflow==2.22.1
+numpy==2.5.5
+pandas
+matplotlib
+Pillow
+opencv-python
+scikit-learn
